@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.xsyz.modules.generator.dao.CorsConfigsDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.xsyz.modules.generator.entity.CorsConfigsEntity" id="corsConfigsMap">
+        <result property="id" column="id"/>
+        <result property="bucketId" column="bucket_id"/>
+        <result property="rules" column="rules"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+
+</mapper>

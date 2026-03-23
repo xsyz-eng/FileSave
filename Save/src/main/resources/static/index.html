@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FileSave - 文件存储服务</title>
+    <!-- 替换 Bootstrap CSS -->
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 替换 Font Awesome CSS -->
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/api/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fa fa-cloud"></i> FileSave
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item" id="login-nav">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">
+                            <i class="fa fa-sign-in"></i> 登录
+                        </a>
+                    </li>
+                    <li class="nav-item" id="register-nav">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">
+                            <i class="fa fa-user-plus"></i> 注册
+                        </a>
+                    </li>
+                    <li class="nav-item d-none" id="user-nav">
+                        <div class="dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fa fa-user"></i> <span id="username"></span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#" id="logout-btn">退出登录</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 sidebar d-none d-md-block">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-target="dashboard">
+                            <i class="fa fa-dashboard"></i> 控制台
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="buckets">
+                            <i class="fa fa-folder-open"></i> 桶管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="upload">
+                            <i class="fa fa-upload"></i> 文件上传
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="files">
+                            <i class="fa fa-file"></i> 文件管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="acl">
+                            <i class="fa fa-lock"></i> 访问控制
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="cors">
+                            <i class="fa fa-exchange"></i> 跨域配置
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 content">
+                <!-- Dashboard -->
+                <div id="dashboard" class="content-section active">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>控制台</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="card bg-primary text-white">
+                                        <div class="card-body">
+                                            <h5 class="card-title">总桶数</h5>
+                                            <p class="card-text display-4" id="bucket-count">0</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-success text-white">
+                                        <div class="card-body">
+                                            <h5 class="card-title">总文件数</h5>
+                                            <p class="card-text display-4" id="file-count">0</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-warning text-white">
+                                        <div class="card-body">
+                                            <h5 class="card-title">存储空间</h5>
+                                            <p class="card-text display-4" id="storage-usage">0 MB</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <h5>最近上传的文件</h5>
+                                <ul class="file-list" id="recent-files">
+                                    <li class="file-item text-center text-muted">
+                                        暂无文件
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buckets -->
+                <div id="buckets" class="content-section d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between">
+                                <h4>桶管理</h4>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createBucketModal">
+                                    <i class="fa fa-plus"></i> 创建桶
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info" id="bucket-info" style="display: none;"></div>
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>桶名称</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bucket-list">
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">
+                                            暂无桶，请先创建
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload -->
+                <div id="upload" class="content-section d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>文件上传</h4>
+                        </div>
+                        <div class="card-body">
+                            <ul class="nav nav-tabs" id="uploadTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="simple-upload-tab" data-bs-toggle="tab" data-bs-target="#simple-upload" type="button">
+                                        简单上传
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="multipart-upload-tab" data-bs-toggle="tab" data-bs-target="#multipart-upload" type="button">
+                                        分片上传
+                                    </button>
+                                </li>
+                            </ul>
+                            <div class="tab-content" id="uploadTabContent">
+                                <!-- Simple Upload -->
+                                <div class="tab-pane fade show active" id="simple-upload">
+                                    <div class="mt-4">
+                                        <div class="form-group">
+                                            <label for="bucket-select">选择桶</label>
+                                            <select class="form-control" id="bucket-select"></select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="file-input">选择文件</label>
+                                            <input type="file" class="form-control" id="file-input">
+                                        </div>
+                                        <button class="btn btn-primary" id="simple-upload-btn">
+                                            <i class="fa fa-upload"></i> 上传
+                                        </button>
+                                        <div class="progress d-none" id="simple-upload-progress">
+                                            <div class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                        <div class="alert alert-success d-none" id="simple-upload-success"></div>
+                                        <div class="alert alert-danger d-none" id="simple-upload-error"></div>
+                                    </div>
+                                </div>
+                                <!-- Multipart Upload -->
+                                <div class="tab-pane fade" id="multipart-upload">
+                                    <div class="mt-4">
+                                        <div class="form-group">
+                                            <label for="multipart-bucket-select">选择桶</label>
+                                            <select class="form-control" id="multipart-bucket-select"></select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="multipart-file-input">选择文件</label>
+                                            <input type="file" class="form-control" id="multipart-file-input">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="part-size">分片大小 (MB)</label>
+                                            <select class="form-control" id="part-size">
+                                                <option value="1">1</option>
+                                                <option value="2">2</option>
+                                                <option value="5">5</option>
+                                                <option value="10">10</option>
+                                            </select>
+                                        </div>
+                                        <button class="btn btn-primary" id="multipart-upload-btn">
+                                            <i class="fa fa-upload"></i> 开始上传
+                                        </button>
+                                        <button class="btn btn-danger d-none" id="multipart-upload-cancel" onclick="cancelUpload()">
+                                            <i class="fa fa-times"></i> 取消上传
+                                        </button>
+                                        <div class="progress d-none" id="multipart-upload-progress">
+                                            <div class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                        <div class="alert alert-info d-none" id="multipart-upload-status"></div>
+                                        <div class="alert alert-success d-none" id="multipart-upload-success"></div>
+                                        <div class="alert alert-danger d-none" id="multipart-upload-error"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Files -->
+                <div id="files" class="content-section d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between">
+                                <h4>文件管理</h4>
+                                <div class="input-group" style="width: 300px;">
+                                    <select class="form-select" id="files-bucket-select">
+                                        <option value="">选择桶</option>
+                                    </select>
+                                    <button class="btn btn-outline-secondary" id="refresh-files-btn">
+                                        <i class="fa fa-refresh"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info" id="files-info" style="display: none;"></div>
+                            <ul class="file-list" id="file-list">
+                                <li class="file-item text-center text-muted">
+                                    请先选择桶
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACL -->
+                <div id="acl" class="content-section d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between">
+                                <h4>访问控制</h4>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createAclModal">
+                                    <i class="fa fa-plus"></i> 创建规则
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info" id="acl-info" style="display: none;"></div>
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>资源类型</th>
+                                        <th>资源ID</th>
+                                        <th>授权类型</th>
+                                        <th>授权ID</th>
+                                        <th>权限</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="acl-list">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            暂无访问控制规则
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CORS -->
+                <div id="cors" class="content-section d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between">
+                                <h4>跨域配置</h4>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCorsModal">
+                                    <i class="fa fa-plus"></i> 添加配置
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="cors-bucket-select">选择桶</label>
+                                <select class="form-control" id="cors-bucket-select"></select>
+                            </div>
+                            <div class="alert alert-info" id="cors-info" style="display: none;"></div>
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>允许的源</th>
+                                        <th>允许的方法</th>
+                                        <th>允许的头</th>
+                                        <th>最大缓存时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cors-list">
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">
+                                            请先选择桶
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="loginModalLabel">登录</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="login-username">用户名</label>
+                        <input type="text" class="form-control" id="login-username" placeholder="请输入用户名">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">密码</label>
+                        <input type="password" class="form-control" id="login-password" placeholder="请输入密码">
+                    </div>
+                    <div class="alert alert-danger d-none" id="login-error"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="login-btn">登录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="registerModalLabel">注册</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="register-username">用户名</label>
+                        <input type="text" class="form-control" id="register-username" placeholder="请输入用户名">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">密码</label>
+                        <input type="password" class="form-control" id="register-password" placeholder="请输入密码">
+                    </div>
+                    <div class="alert alert-danger d-none" id="register-error"></div>
+                    <div class="alert alert-success d-none" id="register-success"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="register-btn">注册</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Bucket Modal -->
+    <div class="modal fade" id="createBucketModal" tabindex="-1" aria-labelledby="createBucketModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createBucketModalLabel">创建桶</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="bucket-name">桶名称</label>
+                        <input type="text" class="form-control" id="bucket-name" placeholder="请输入桶名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="bucket-policy">桶策略</label>
+                        <select class="form-control" id="bucket-policy">
+                            <option value="private">私有</option>
+                            <option value="public-read">公共读</option>
+                            <option value="public-read-write">公共读写</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-danger d-none" id="create-bucket-error"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="create-bucket-btn">创建</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create ACL Modal -->
+    <div class="modal fade" id="createAclModal" tabindex="-1" aria-labelledby="createAclModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createAclModalLabel">创建访问控制规则</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="acl-resource-type">资源类型</label>
+                        <select class="form-control" id="acl-resource-type">
+                            <option value="bucket">桶</option>
+                            <option value="object">对象</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="acl-resource-id">资源ID</label>
+                        <input type="number" class="form-control" id="acl-resource-id" placeholder="请输入资源ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="acl-grantee-type">授权类型</label>
+                        <select class="form-control" id="acl-grantee-type">
+                            <option value="user">用户</option>
+                            <option value="group">组</option>
+                            <option value="*">所有人</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="acl-grantee-id">授权ID</label>
+                        <input type="number" class="form-control" id="acl-grantee-id" placeholder="请输入授权ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="acl-permission">权限</label>
+                        <select class="form-control" id="acl-permission">
+                            <option value="READ">读取</option>
+                            <option value="WRITE">写入</option>
+                            <option value="FULL_CONTROL">完全控制</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-danger d-none" id="create-acl-error"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="create-acl-btn">创建</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create CORS Modal -->
+    <div class="modal fade" id="createCorsModal" tabindex="-1" aria-labelledby="createCorsModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createCorsModalLabel">添加跨域配置</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="cors-bucket-id">桶ID</label>
+                        <select class="form-control" id="cors-bucket-id"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cors-allowed-origins">允许的源 (用逗号分隔)</label>
+                        <input type="text" class="form-control" id="cors-allowed-origins" placeholder="例如: http://example.com, https://example.org">
+                    </div>
+                    <div class="form-group">
+                        <label for="cors-allowed-methods">允许的方法 (用逗号分隔)</label>
+                        <input type="text" class="form-control" id="cors-allowed-methods" placeholder="例如: GET,POST,PUT,DELETE">
+                    </div>
+                    <div class="form-group">
+                        <label for="cors-allowed-headers">允许的头 (用逗号分隔)</label>
+                        <input type="text" class="form-control" id="cors-allowed-headers" placeholder="例如: Content-Type,Authorization">
+                    </div>
+                    <div class="form-group">
+                        <label for="cors-max-age">最大缓存时间 (秒)</label>
+                        <input type="number" class="form-control" id="cors-max-age" placeholder="例如: 3600" value="3600">
+                    </div>
+                    <div class="alert alert-danger d-none" id="create-cors-error"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="create-cors-btn">添加</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/api/js/main.js"></script>
+    <script src="/api/js/auth.js"></script>
+    <script src="/api/js/buckets.js"></script>
+    <script src="/api/js/upload.js"></script>
+    <script src="/api/js/files.js"></script>
+    <script src="/api/js/acl-cors.js"></script>
+</body>
+</html>

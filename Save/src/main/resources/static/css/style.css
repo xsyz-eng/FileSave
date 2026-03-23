@@ -1,0 +1,91 @@
+body {
+    font-family: 'Microsoft YaHei', Arial, sans-serif;
+    background-color: #f8f9fa;
+}
+.navbar {
+    background-color: #343a40;
+}
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+.sidebar {
+    height: 100vh;
+    background-color: #343a40;
+    color: white;
+    padding-top: 20px;
+}
+.sidebar .nav-link {
+    color: #adb5bd;
+    padding: 10px 15px;
+    margin: 5px 0;
+    border-radius: 4px;
+}
+.sidebar .nav-link:hover {
+    color: white;
+    background-color: #495057;
+}
+.sidebar .nav-link.active {
+    color: white;
+    background-color: #007bff;
+}
+.content {
+    padding: 20px;
+}
+.card {
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.card-header {
+    background-color: #f8f9fa;
+    font-weight: bold;
+}
+.form-group {
+    margin-bottom: 15px;
+}
+.btn {
+    margin-right: 10px;
+}
+.alert {
+    margin-top: 15px;
+}
+.progress {
+    margin-top: 15px;
+    height: 20px;
+}
+.file-list {
+    list-style: none;
+    padding: 0;
+}
+.file-item {
+    padding: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+.file-item:hover {
+    background-color: #f8f9fa;
+}
+.file-actions {
+    float: right;
+}
+.modal-body {
+    max-height: 400px;
+    overflow-y: auto;
+}
+.tab-content {
+    padding-top: 20px;
+}
+.badge {
+    margin-right: 5px;
+}
+.spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(0,0,0,.1);
+    border-radius: 50%;
+    border-top-color: #007bff;
+    animation: spin 1s ease-in-out infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
